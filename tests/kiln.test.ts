@@ -47,7 +47,8 @@ for (const spec of LEVELS) {
 
 // rules
 {
-  const L = makeLevel(LEVELS.find((s) => s.id === 'kiln-cools')!);
+  const L = makeLevel(LEVELS[1]);
+  const Lc = makeLevel(LEVELS.find((s) => s.id === 'kiln-cools')!);
   const run = new Run(L);
   // waiting on a big ring: coats 1, 2, 3, then burnt
   run.tap(run.nextExit); // leave petal 0 with 1 coat
@@ -66,12 +67,13 @@ for (const spec of LEVELS) {
   r2.tap(t1);
   check(r2.coats[1] === 3, 'small ring left after one wait has 3 coats');
   // tap timing: inside the window passes, outside costs heat
-  const r3 = new Run(L);
+  const r3 = new Run(Lc);
   const h0 = r3.heat;
   check(r3.tap(r3.nextExit - WIN - 0.05).kind === 'miss' && r3.heat < h0, 'an early tap misses and costs heat');
+  check(new Run(L).tap(0.1).kind === 'miss' && new Run(L).heat === 100, 'before the kiln matters, a miss costs nothing');
   check(r3.tap(r3.nextExit - FLUSH + 0.01).kind === 'pass' && r3.flush[0], 'a tap close to the meeting is flush');
   // cold and stoke
-  const r4 = new Run(L);
+  const r4 = new Run(Lc);
   r4.advance(1000);
   check(r4.cold, 'the kiln goes cold if nobody taps');
   check(r4.stoke(1000) && !r4.over && r4.heat === 40, 'stoking once brings it back');
