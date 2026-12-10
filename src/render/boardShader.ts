@@ -58,6 +58,8 @@ export function boardFragment(level: Level): string {
     wireDist = min(wireDist, abs(r - 5.4) - 1.15);
     float inCup = smoothstep(4.6 + aa, 4.6 - aa, r);
     cupFloor = max(cupFloor, inCup);
+    float inBead = smoothstep(5.0 + aa, 5.0 - aa, r);
+    if (inBead > beadCov) { beadCov = inBead; beadId = ${k}.0; }
     float gb = uBead[${k}];
     float gh = (0.45 + 3.6 * gb * dome(r / max(4.3 * gb, 0.001))) * step(r, 4.3 * gb);
     if (gb > 0.0 && gh > goldH) { goldH = gh; }
@@ -98,6 +100,7 @@ uniform float uBead[${level.junctions.length}];
 uniform float uStone;
 uniform float uSweep;      // polish sweep across the finished brooch
 uniform float uTime;
+uniform float uMode;       // 0 colour, 1 region info
 
 #define HW ${f(CHANNEL_HALF)}
 #define WR ${f(WIRE_R)}
@@ -132,6 +135,7 @@ struct Surf {
   float wet;
   float rim;      // 1 on the outer rim (polished), 0 elsewhere
   vec2 chan;      // along and across the channel, for brushing
+  vec4 info;      // region id, coverage and s, for the cheap live composite
 };
 
 Surf scene(vec2 p) {
@@ -142,7 +146,7 @@ Surf scene(vec2 p) {
   float d0 = r - Rout;
 
   float groove = 0.0, jadeAmt = 0.0, wet = 0.0, railS = 0.0, railOff = 0.0, railId = -1.0;
-  float wire = 0.0, wireDist = 99.0, leaf = 0.0, cupFloor = 0.0, goldH = 0.0;
+  float wire = 0.0, wireDist = 99.0, leaf = 0.0, cupFloor = 0.0, goldH = 0.0, beadCov = 0.0, beadId = -1.0;
 ${railCode.join('\n')}
 ${beads}
 ${leaves}
@@ -244,14 +248,44 @@ ${leaves}
   }
   s.rim = rimCov * step(abs(d0 + 5.8), 5.8);
   s.chan = vec2(railS, railOff);
+  // which animated region this point belongs to: rail 0..6, bead 7..12, stone 13
+  s.info = vec4(-1.0, 0.0, 0.0, 0.0);
+  if (groove > 0.0) s.info = vec4(railId, groove, railS, 0.0);
+  if (beadCov > 0.0) s.info = vec4(7.0 + beadId, beadCov, 0.0, 0.0);
+  float stoneCov = smoothstep(20.6 + aa, 20.6 - aa, r);
+  if (stoneCov > 0.0) s.info = vec4(13.0, stoneCov, 0.0, 0.0);
   s.h = h; s.wA = wA; s.wB = wB;
   return s;
 }
 
 float heightAt(vec2 p) { return scene(p).h; }
 
+vec3 tableColor(vec2 p) {
+  vec2 ld = normalize(LIGHT.xy);
+  vec2 sp = p - ld * 9.0;
+  float rS = length(sp);
+  float thS = atan(sp.y, sp.x);
+  float dS = rS - (RIM_R + 2.4 * cos(12.0 * thS));
+  float shadow = 1.0 - 0.72 * exp(-max(dS, 0.0) / 10.0) * smoothstep(-30.0, 0.0, dS + 30.0);
+  float leather = fbm(p * 0.5) * 0.6 + vnoise(p * 2.3) * 0.4;
+  vec2 uvV = (vPos - uCenter) / max(uScale * 260.0, 1.0);
+  float vign = 1.0 - 0.35 * dot(uvV, uvV);
+  return vec3(0.063, 0.098, 0.141) * (0.85 + 0.22 * leather) * shadow * vign;
+}
+
 void main() {
   vec2 p = (vPos - uCenter) / uScale;
+  // the table needs none of the brooch's work
+  if (length(p) > 197.0) {
+    finalColor = uMode > 0.5 ? vec4(0.0) : vec4(toneMap(tableColor(p)), 1.0);
+    return;
+  }
+  if (uMode > 0.5) {
+    vec4 inf = scene(p).info;
+    float s16 = clamp(floor(inf.z * 64.0 + 0.5), 0.0, 65535.0);
+    finalColor = vec4((inf.x + 1.0) / 255.0, floor(s16 / 256.0) / 255.0, mod(s16, 256.0) / 255.0, inf.y);
+    return;
+  }
   gV = viewAt(p);
   Surf s = scene(p);
   float e = max(uAA * 0.75, 0.35);
@@ -299,16 +333,7 @@ void main() {
   float stoneDepth = dome(rr / 19.4);
   vec3 cCoral = coralStone(N, stoneDepth, occl, 0.0);
 
-  // the table: dark navy leather with a soft shadow under the brooch
-  vec2 sp = p - ld * 9.0;
-  float rS = length(sp);
-  float thS = atan(sp.y, sp.x);
-  float dS = rS - (RIM_R + 2.4 * cos(12.0 * thS));
-  float shadow = 1.0 - 0.72 * exp(-max(dS, 0.0) / 10.0) * smoothstep(-30.0, 0.0, dS + 30.0);
-  float leather = fbm(p * 0.5) * 0.6 + vnoise(p * 2.3) * 0.4;
-  vec2 uvV = (vPos - uCenter) / max(uScale * 260.0, 1.0);
-  float vign = 1.0 - 0.35 * dot(uvV, uvV);
-  vec3 cTable = vec3(0.063, 0.098, 0.141) * (0.85 + 0.22 * leather) * shadow * vign;
+  vec3 cTable = tableColor(p);
 
   vec3 col = cBrass * s.wA.x + cCobalt * s.wA.y + cGroove * s.wA.z + cJade * s.wA.w
            + cGold * s.wB.x + cCoral * s.wB.y + cLapis * s.wB.z + cTable * s.wB.w;

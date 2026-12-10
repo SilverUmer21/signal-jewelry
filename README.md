@@ -17,4 +17,4 @@ npm run build    # static site in dist/
 
 - PixiJS 8, TypeScript, Vite. No image files: the brooch is drawn by shaders in `src/render/` (brass, enamel, stone and wirework from height fields, one light from the upper left).
 - `src/level.ts` lays out the level and works out the timing. `src/sim.ts` holds the rules. Positions are worked out from the clock, and taps use the event time, so results are the same at any frame rate.
-- The board is drawn once into a texture. Only the part that is changing (an enamel pour, the stone) is redrawn live.
+- The heavy board shader runs only at load and on resize. It bakes three textures: the bare board, the finished board and a map of which rail, bead or stone each pixel belongs to. Every frame a small shader (`src/render/compositeShader.ts`) picks between bare and finished per pixel, so a handoff costs almost nothing.
