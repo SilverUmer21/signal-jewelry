@@ -1,3 +1,4 @@
+import 'pixi.js/unsafe-eval';
 import { Application, Container, Geometry, Mesh, RenderTexture, Shader, Sprite, Texture } from 'pixi.js';
 import { buildFirstSetting, shuttlePos, Level } from './level';
 import { Sim } from './sim';
