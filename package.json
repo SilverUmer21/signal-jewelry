@@ -1,0 +1,20 @@
+{
+  "name": "signal-jewelry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Signal Jewelry: tap to pass a spark between moving brass shuttles and inlay an enamel brooch",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "test": "tsx tests/sim.test.ts"
+  },
+  "dependencies": {
+    "pixi.js": "^8.23.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

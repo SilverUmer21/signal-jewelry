@@ -1,0 +1,40 @@
+/*
+VOICE: quiet, crafted, a jeweller's bench at night
+IDEA: an enamel brooch on dark leather with a paper order tag
+PICTURE: the brooch itself, lit by one light from the upper left
+COLOUR and TYPE: ink navy, brushed brass text, Cormorant Garamond
+LAYOUT: order tag on top, brooch in the middle, handoff count below
+*/
+:root { --ink: #101924; --brass: #d2b07a; --brass-dim: #9c8058; --ivory: #dff7f3; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; color: var(--brass); }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+#ui { position: fixed; inset: 0; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#order { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 50%; transform: translateX(-50%); text-align: center; width: min(92vw, 420px); transition: opacity .6s ease, transform .6s ease; }
+#order .tag { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass-dim); font-weight: 600; }
+#order .line { font-size: clamp(19px, 5.4vw, 24px); font-style: italic; font-weight: 500; margin-top: 2px; color: var(--brass); text-wrap: balance; }
+#order::after { content: ''; display: block; width: 46px; height: 1px; margin: 9px auto 0; background: linear-gradient(90deg, transparent, var(--brass-dim), transparent); }
+.hint { position: absolute; left: 0; right: 0; text-align: center; font-size: clamp(17px, 4.8vw, 20px); font-style: italic; color: var(--ivory); opacity: 0; transition: opacity .5s ease; text-shadow: 0 1px 8px #0008; }
+.hint.on { opacity: .92; }
+#foot { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 16px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#count { font-size: 22px; letter-spacing: .16em; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+#beads { display: flex; gap: 7px; height: 9px; }
+#beads i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c8 0 14%, #e3b55c 40%, #8a6224 100%); box-shadow: 0 1px 2px #000a; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .35s cubic-bezier(.3,1.6,.5,1); }
+#beads i.on { opacity: 1; transform: scale(1); }
+#beads i.cup { opacity: .55; transform: none; background: none; border: 1px solid var(--brass-dim); box-shadow: none; }
+#result { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18px); display: flex; justify-content: center; pointer-events: none; }
+#result .card { pointer-events: auto; text-align: center; padding: 14px 22px 16px; width: min(90vw, 360px); background: linear-gradient(180deg, #172435f2, #101924f5); border: 1px solid #c9a66b55; border-radius: 4px; box-shadow: 0 10px 30px #000a, inset 0 1px 0 #ffffff12; animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+#result .tag { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass-dim); font-weight: 600; }
+#result .big { font-size: 23px; font-style: italic; margin: 2px 0 6px; color: var(--brass); }
+#result .row { font-size: 17px; color: #e9d7b4; }
+#result .small { font-size: 15px; color: var(--brass-dim); margin-top: 2px; min-height: 1em; }
+#again { margin-top: 12px; font: 600 17px 'Cormorant Garamond', Georgia, serif; letter-spacing: .06em; color: #1b1407; background: linear-gradient(180deg, #e6c88d, #b98f4f); border: 0; border-radius: 3px; padding: 10px 22px; min-height: 44px; box-shadow: inset 0 1px 0 #fff6, 0 2px 6px #0008; cursor: pointer; }
+#again:focus-visible, #mute:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+#mute { position: absolute; top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px); width: 44px; height: 44px; border: 0; background: none; color: var(--brass-dim); font-size: 20px; pointer-events: auto; cursor: pointer; opacity: .7; }
+#mute.off { text-decoration: line-through; opacity: .45; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+[hidden] { display: none !important; }
