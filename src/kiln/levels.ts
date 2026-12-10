@@ -38,7 +38,7 @@ export const LEVELS: LevelSpec[] = [
     teach: 'Let a meeting pass and the spark rides another lap: one more coat.',
     rings: 'bbb', headings: [0, 300, 30],
     period: 2.7, lead: 2.0, drain: 0,
-    targets: [1, 2, 1], gold: 3, hues: ['turquoise', 'ruby', 'turquoise'],
+    targets: [1, 2, 1], gold: 3, hues: ['jade', 'jade', 'jade'],
   },
   {
     id: 'three-shades', name: 'Three Shades',
@@ -46,7 +46,7 @@ export const LEVELS: LevelSpec[] = [
     teach: 'Three coats is the deepest shade a petal can take.',
     rings: 'bbbb', headings: [300, 0, 60, 120],
     period: 2.6, lead: 1.9, drain: 0,
-    targets: [1, 3, 2, 1], gold: 4, hues: ['saffron', 'ruby', 'ruby', 'saffron'],
+    targets: [1, 3, 2, 1], gold: 4, hues: ['ruby', 'ruby', 'ruby', 'ruby'],
   },
   {
     id: 'dont-burn-it', name: 'Do Not Burn It',
@@ -62,7 +62,7 @@ export const LEVELS: LevelSpec[] = [
     teach: 'The kiln loses heat every second. Every extra lap costs heat.',
     rings: 'bbbbb', headings: [0, 30, 90, 150, 210],
     period: 2.5, lead: 1.8, drain: 6.4,
-    targets: [1, 2, 1, 2, 1], gold: 4, hues: ['ivory', 'ruby', 'ivory', 'ruby', 'ivory'],
+    targets: [1, 2, 1, 2, 1], gold: 4, hues: ['turquoise', 'ruby', 'turquoise', 'ruby', 'turquoise'],
   },
   {
     id: 'gold-heat', name: 'Gold Keeps It Hot',
@@ -94,7 +94,7 @@ export const LEVELS: LevelSpec[] = [
     teach: 'Some petals are fixed by the order, the rest are your call.',
     rings: 'bsbbsb', headings: [0, 300, 270, 210, 150, 150],
     period: 2.2, lead: 1.6, drain: 7.2,
-    pick: { n: 2, deep: 3, rest: 1, fixed: { 0: 3 } }, gold: 5, hues: ['ruby', 'ivory', 'jade', 'jade', 'ivory', 'jade'],
+    pick: { n: 2, deep: 3, rest: 1, fixed: { 0: 3 } }, gold: 5, hues: ['ruby', 'saffron', 'jade', 'jade', 'saffron', 'jade'],
   },
   {
     id: 'nawab', name: "The Nawab's Brooch",

@@ -1,3 +1,4 @@
+declare const process: { exit(code?: number): never };
 // Every order must be winnable, and must teach what it says it teaches.
 // Run with: npx tsx tests/kiln.test.ts
 import { LEVELS } from '../src/kiln/levels';

@@ -97,7 +97,7 @@ export function makeLevel(spec: LevelSpec): Level {
 
   const junctions: Junction[] = [];
   for (let k = 0; k < n - 1; k++) {
-    const a = rings[k], b = rings[k + 1];
+    const a = rings[k];
     const u = { x: Math.cos(exitAng[k]), y: Math.sin(exitAng[k]) };
     const at = { x: a.c.x + u.x * (a.r + LINK_GAP / 2), y: a.c.y + u.y * (a.r + LINK_GAP / 2) };
     junctions.push({ from: k, to: k + 1, at, bead: at, ang: exitAng[k] });
@@ -115,7 +115,7 @@ export function ringPos(r: Ring, t: number): Vec {
 }
 
 // ---------------------------------------------------------------- placement
-function clearance(level: Level, p: Vec, skipRings: number[] = []) {
+export function clearance(level: Level, p: Vec, skipRings: number[] = []) {
   let d = BOARD_R + 2 - Math.hypot(p.x, p.y);
   level.rings.forEach((r, i) => {
     if (skipRings.includes(i)) return;
