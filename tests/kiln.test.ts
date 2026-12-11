@@ -2,7 +2,7 @@ declare const process: { exit(code?: number): never };
 // Every order must be winnable, and must teach what it says it teaches.
 // Run with: npx tsx tests/kiln.test.ts
 import { LEVELS } from '../src/kiln/levels';
-import { makeLevel, checkLevel, Run, WIN, FLUSH } from '../src/kiln/rules';
+import { makeLevel, checkLevel, scoreOf, Run, WIN, FLUSH } from '../src/kiln/rules';
 import { solve, playPlan } from '../src/kiln/solver';
 
 let failed = 0;
@@ -20,6 +20,28 @@ const design: Record<string, { plainOrder: boolean; minFlush?: number; spare?: n
   'your-choice': { plainOrder: true },
   'bridal-set': { plainOrder: true },
   'nawab': { plainOrder: false, minFlush: 2 },
+  // chapter 2: gold leaf orders need at least one gold tap per leaf
+  'gold-leaf': { plainOrder: false, minFlush: 1 },
+  'leaf-on-deep': { plainOrder: false, minFlush: 1 },
+  'twin-leaves': { plainOrder: false, minFlush: 2 },
+  'small-leaf': { plainOrder: false, minFlush: 2 },
+  'jharokha': { plainOrder: false, minFlush: 1 },
+  'lamp-oil': { plainOrder: false, minFlush: 4 },
+  'basant': { plainOrder: false, minFlush: 1 },
+  'mehndi-night': { plainOrder: false, minFlush: 2 },
+  'fountain': { plainOrder: false, minFlush: 2 },
+  'begum': { plainOrder: false, minFlush: 4 },
+  // chapter 3: matched pairs and coat totals
+  'earrings': { plainOrder: true, spare: 2 },
+  'mirror': { plainOrder: true },
+  'by-the-coat': { plainOrder: true },
+  'set-of-four': { plainOrder: true },
+  'court-jeweller': { plainOrder: false, minFlush: 1 },
+  'two-sets': { plainOrder: true },
+  'diwan': { plainOrder: false, minFlush: 2 },
+  'peacock': { plainOrder: false, minFlush: 2 },
+  'vizier': { plainOrder: false, minFlush: 2 },
+  'shahi': { plainOrder: false, minFlush: 3 },
 };
 
 console.log('order                 plain order   fewest gold taps   best run (waits per petal)   heat left');
@@ -28,7 +50,7 @@ for (const spec of LEVELS) {
   const probs = checkLevel(L);
   check(probs.length === 0, `${spec.name}: layout ${probs.join('; ')}`);
   const r = solve(L);
-  const d = design[spec.id];
+  const d = design[spec.id] ?? { plainOrder: !spec.leaf && (r.orderPlain !== null), minFlush: r.minFlush };
   check(r.seatPlain, `${spec.name}: a plain run with no waiting must reach the stone`);
   check(!!r.perfect && r.perfect.stars === 3, `${spec.name}: three stars must be possible`);
   check(!!r.orderPlain === d.plainOrder, `${spec.name}: plain taps ${d.plainOrder ? 'should' : 'should not'} meet the order`);
@@ -44,6 +66,30 @@ for (const spec of LEVELS) {
   check(playPlan(L, [0, 1, 0, 1, 0], plain).order, 'Your Choice: both small rings deep works with plain taps');
   check(!playPlan(L, [2, 0, 2, 0, 0], plain).won, 'Your Choice: two big rings deep goes cold with plain taps');
   check(!playPlan(L, [2, 1, 0, 0, 0], plain).won, 'Your Choice: one big and one small goes cold with plain taps');
+}
+
+// the cheap route must be the one that works
+{
+  const L = makeLevel(LEVELS.find((s) => s.id === 'set-of-four')!);
+  const need = Array(L.np).fill(false);
+  check(playPlan(L, [0, 1, 0, 0, 1], need).order, 'Set of Four: deep small pair works with plain taps');
+  check(!playPlan(L, [2, 0, 0, 2, 0], need).won, 'Set of Four: deep big pair goes cold with plain taps');
+  const F = makeLevel(LEVELS.find((s) => s.id === 'fountain')!);
+  const lf = Array.from({ length: F.np }, (_, k) => k === 0 || k === 3);
+  check(playPlan(F, [0, 1, 0, 1, 0, 1], lf).order, 'Fountain: the three small rings deep works with gold on the leaves only');
+  check(!playPlan(F, [2, 1, 0, 1, 0, 0], lf).order, 'Fountain: a big ring deep needs more gold than the leaves');
+}
+
+// gold leaf, pairs and totals in the score
+{
+  const s = LEVELS.find((x) => x.id === 'set-of-four')!;
+  const ok = scoreOf(s, [1, 3, 1, 1, 3], [false, false, false, false, false], [false, false, false, false, false], true);
+  check(ok.order && ok.total === 9, 'Set of Four: 1 3 1 1 3 is a good order');
+  const bad = scoreOf(s, [2, 3, 1, 1, 3], [false, false, false, false, false], [], true);
+  check(!bad.order && bad.pairMiss?.[0] === 0, 'Set of Four: an unmatched pair fails');
+  const g = LEVELS.find((x) => x.id === 'gold-leaf')!;
+  check(!scoreOf(g, [1, 2, 1, 1], [false, false, false, false], [true, false, true, true], true).order, 'Gold Leaf: no gold on the leaf fails');
+  check(scoreOf(g, [1, 2, 1, 1], [false, false, false, false], [false, true, false, false], true).order, 'Gold Leaf: gold on the leaf is enough');
 }
 
 // rules

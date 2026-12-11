@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Signal Jewelry</title>
+<meta name="claude:search" content="Signal Jewelry is a one-tap mobile timing game. A coral spark rides brass shuttles around an enamel brooch, and you tap when two rings meet to pass it on. Each ride you finish pours jade enamel into the brass channels until the spark seats in the central stone. It looks like a meenakari enamel pin on a dark table.">
+<meta name="theme-color" content="#101924">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui">
+  <header id="order">
+    <div class="tag">Order 1 · First Setting</div>
+    <div class="line" id="orderLine">A wedding brooch, jade and gold.</div>
+  </header>
+  <div id="hint" class="hint"></div>
+  <footer id="foot">
+    <div id="count">00 / 06</div>
+    <div id="beads" aria-label="gold beads"></div>
+  </footer>
+  <div id="result" hidden>
+    <div class="card">
+      <div class="tag">Order ready</div>
+      <div class="big" id="resTitle">The wedding brooch is set.</div>
+      <div class="row" id="resBeads"></div>
+      <div class="small" id="resNote"></div>
+      <button id="again" type="button">Set it again</button>
+    </div>
+  </div>
+  <button id="mute" type="button" aria-label="Sound on">♪</button>
+</div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

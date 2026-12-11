@@ -4,36 +4,174 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Signal Jewelry</title>
-<meta name="claude:search" content="Signal Jewelry is a one-tap mobile timing game. A coral spark rides brass shuttles around an enamel brooch, and you tap when two rings meet to pass it on. Each ride you finish pours jade enamel into the brass channels until the spark seats in the central stone. It looks like a meenakari enamel pin on a dark table.">
+<meta name="description" content="Signal Jewelry is a one-tap enamel game. A coral spark rides brass rings round a brooch, and every lap lays one more coat of enamel. Pass it on at the right meeting to make each petal pale, rich or deep, before the fourth lap burns it and before the kiln goes cold. Thirty customer orders across a bazaar, a haveli and the shahi court.">
+<meta name="claude:search" content="Signal Jewelry is a one-tap enamel game. A coral spark rides brass rings round a brooch, and every lap lays one more coat of enamel. Pass it on at the right meeting to make each petal pale, rich or deep, before the fourth lap burns it and before the kiln goes cold. Thirty customer orders across a bazaar, a haveli and the shahi court.">
 <meta name="theme-color" content="#101924">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./src/style.css">
+<link rel="stylesheet" href="./src/kiln/kiln.css">
 </head>
 <body>
 <div id="stage"></div>
 <div id="ui">
-  <header id="order">
-    <div class="tag">Order 1 · First Setting</div>
-    <div class="line" id="orderLine">A wedding brooch, jade and gold.</div>
-  </header>
-  <div id="hint" class="hint"></div>
-  <footer id="foot">
-    <div id="count">00 / 06</div>
-    <div id="beads" aria-label="gold beads"></div>
-  </footer>
-  <div id="result" hidden>
+
+  <!-- the bench: the run itself -->
+  <section id="hud" hidden>
+    <header id="order">
+      <div class="tag" id="orderTag">Order 1</div>
+      <div class="line" id="orderLine"></div>
+      <div class="chips" id="orderChips"></div>
+      <div class="ask" id="orderAsk"></div>
+    </header>
+    <div id="hint" class="hint"></div>
+    <div id="start" class="start">Tap anywhere to start</div>
+    <div id="coach" hidden><i class="ring"></i><div class="bubble" id="coachText"></div></div>
+    <footer id="foot">
+      <div id="tally" hidden></div>
+      <div id="heat" hidden><span class="lbl">Kiln</span><div class="bar"><i id="heatFill"></i></div></div>
+      <div id="beads" aria-label="gold beads"></div>
+    </footer>
+    <button id="pauseBtn" class="corner" type="button" aria-label="Pause">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3.2" height="12" rx="1"/><rect x="13.8" y="6" width="3.2" height="12" rx="1"/></svg>
+    </button>
+  </section>
+
+  <div id="result" class="dock" hidden>
     <div class="card">
-      <div class="tag">Order ready</div>
-      <div class="big" id="resTitle">The wedding brooch is set.</div>
-      <div class="row" id="resBeads"></div>
-      <div class="small" id="resNote"></div>
-      <button id="again" type="button">Set it again</button>
+      <div class="tag" id="resTag">Order ready</div>
+      <div class="stars" id="resStars"></div>
+      <div class="big" id="resTitle"></div>
+      <ul class="rows" id="resRows"></ul>
+      <div class="note" id="resNote"></div>
+      <div class="btns">
+        <button id="again" type="button" class="ghost">Again</button>
+        <button id="next" type="button">Next order</button>
+      </div>
+      <button id="toMap" type="button" class="link">The road</button>
     </div>
   </div>
-  <button id="mute" type="button" aria-label="Sound on">♪</button>
+
+  <div id="cold" class="dock" hidden>
+    <div class="card">
+      <div class="tag">The kiln went cold</div>
+      <div class="big">The enamel stopped flowing.</div>
+      <div class="small">Gold taps warm it most. Every extra lap costs heat.</div>
+      <div class="btns">
+        <button id="stoke" type="button">Stoke the fire</button>
+        <button id="restart" type="button" class="ghost">Start again</button>
+      </div>
+      <div class="tiny" id="stokeNote">Watch a short ad to carry on. Once per try.</div>
+    </div>
+  </div>
+
+  <div id="lesson" class="dock" hidden>
+    <div class="card">
+      <div class="tag" id="lessonTag">New</div>
+      <div class="big" id="lessonTitle"></div>
+      <div class="pic" id="lessonPic"></div>
+      <div class="small" id="lessonText"></div>
+      <div class="btns"><button id="lessonOk" type="button">Got it</button></div>
+    </div>
+  </div>
+
+  <div id="pause" class="veil" hidden>
+    <div class="sheet">
+      <div class="tag">Paused</div>
+      <div class="big" id="pauseName"></div>
+      <div class="col">
+        <button id="resume" type="button">Carry on</button>
+        <button id="pRestart" type="button" class="ghost">Start this order again</button>
+        <button id="pMap" type="button" class="ghost">The road</button>
+        <button id="pHome" type="button" class="ghost">Home</button>
+      </div>
+      <button id="pSound" type="button" class="link">Sound: on</button>
+    </div>
+  </div>
+
+  <!-- home -->
+  <section id="home" hidden>
+    <div class="mast">
+      <div class="kicker">Meenakari by lamplight</div>
+      <h1><span class="a">Signal</span><span class="b">Jewelry</span></h1>
+      <div class="rule"><i></i></div>
+    </div>
+    <div class="homefoot">
+      <div class="chapline" id="homeChapter"></div>
+      <button id="cont" type="button" class="plate">
+        <span class="l1" id="contL1">Begin</span>
+        <span class="l2" id="contL2">Order 1 · First Coat</span>
+      </button>
+      <nav class="trio">
+        <button id="goMap" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 27c0-5 5-6 8-8s8-4 8-9"/><circle cx="8" cy="27" r="2.2"/><circle cx="16" cy="19" r="2.2"/><circle cx="24" cy="10" r="2.2"/><path d="M24 3.5v3"/></svg><span>The road</span></button>
+        <button id="goCab" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 28V9a9 9 0 0 1 18 0v19z"/><path d="M7 18h18M7 23h18"/><circle cx="12" cy="15.5" r="1.6"/><circle cx="20" cy="15.5" r="1.6"/><circle cx="16" cy="20.5" r="1.6"/></svg><span>Cabinet</span></button>
+        <button id="goSet" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="4"/><path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8"/></svg><span>Settings</span></button>
+      </nav>
+    </div>
+    <div class="homestars" id="homeStars"></div>
+  </section>
+
+  <!-- the road: three chapters of ten orders -->
+  <section id="map" class="screen" hidden>
+    <header class="bar">
+      <button class="back" id="mapBack" type="button" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl">The road</div>
+      <div class="cnt" id="mapStars"></div>
+    </header>
+    <div class="scroll" id="mapScroll"><div id="mapInner"></div></div>
+  </section>
+
+  <!-- the cabinet: every finished brooch -->
+  <section id="cabinet" class="screen" hidden>
+    <header class="bar">
+      <button class="back" id="cabBack" type="button" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl">The cabinet</div>
+      <div class="cnt" id="cabCount"></div>
+    </header>
+    <div class="scroll"><div id="cabInner"></div></div>
+    <div id="piece" class="veil" hidden>
+      <div class="sheet">
+        <img id="pieceImg" alt="">
+        <div class="tag" id="pieceTag"></div>
+        <div class="big" id="pieceName"></div>
+        <div class="small" id="pieceLine"></div>
+        <div class="stars" id="pieceStars"></div>
+        <div class="btns"><button id="pieceClose" type="button" class="ghost">Close</button><button id="piecePlay" type="button">Make it again</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings" class="veil" hidden>
+    <div class="sheet">
+      <div class="tag">Settings</div>
+      <div class="big">The workshop</div>
+      <div class="col">
+        <button id="sSound" type="button" class="toggle"><span>Sound</span><b></b></button>
+        <button id="sBuzz" type="button" class="toggle"><span>Vibration</span><b></b></button>
+        <button id="sLessons" type="button" class="ghost">Show the lessons again</button>
+        <button id="sReset" type="button" class="ghost danger">Reset progress</button>
+      </div>
+      <div class="tiny">Ads in this build are stand-ins. No ad network is connected.</div>
+      <button id="sClose" type="button" class="link">Done</button>
+    </div>
+  </section>
+
+  <!-- stand-in for an ad network -->
+  <div id="ad" hidden>
+    <div class="adbox">
+      <div class="tag" id="adTag">Advert</div>
+      <div class="adscreen"><span id="adText">An ad from the ad network plays here.</span></div>
+      <div class="adfoot">
+        <svg class="adring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle id="adArc" cx="18" cy="18" r="15"/></svg>
+        <span id="adCount">5</span>
+        <button id="adClose" type="button" disabled>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fade"></div>
 </div>
-<script type="module" src="./src/main.ts"></script>
+<script type="module" src="./src/kiln/main.ts"></script>
 </body>
 </html>

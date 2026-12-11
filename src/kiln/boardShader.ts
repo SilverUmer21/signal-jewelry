@@ -6,7 +6,7 @@
 
 import { Level, HW, WIRE } from './rules';
 import { COMMON } from '../render/glsl';
-import { decorate, PIP_R, BEAD_CUP_R, STONE_R } from './decor';
+import { decorate, PIP_R, BEAD_CUP_R, STONE_R, LEAF_HALO } from './decor';
 import type { Hue } from './levels';
 
 const f = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : n.toFixed(4));
@@ -87,16 +87,40 @@ export function kilnBoardFragment(L: Level): string {
       float gh = (0.45 + 3.6 * dome(r / 4.3)) * step(r, 4.3) * uFull;
       goldH = max(goldH, gh);
     }
-    wireDist = min(wireDist, abs(r - ${f(BEAD_CUP_R)}) - 1.15);
+    wireDist = min(wireDist, abs(r - ${f(BEAD_CUP_R)}) - 1.15);${(spec.leaf ?? []).includes(k) ? `
+    // gold leaf: a ring of six gilt leaves round the cup, so this one needs a gold tap
+    if (r < ${f(LEAF_HALO + 4.5)}) {
+      float cell = TAU / 6.0;
+      float a = mod(atan(q.y, q.x) + cell * 0.5 + ${f(J.ang)}, cell) - cell * 0.5;
+      vec2 lq = vec2(a * ${f(LEAF_HALO)}, r - ${f(LEAF_HALO)});
+      float d = sdVesica(lq * 5.4, 29.0, 21.0) / 5.4;
+      float ins = smoothstep(aa, -aa, d);
+      goldWire = max(goldWire, ins * (0.75 + 0.85 * dome(clamp(1.0 + d / 1.2, 0.0, 1.0))));
+      wireDist = min(wireDist, d);
+    }` : ''}
   }`).join('\n');
 
   // a gold granule in the middle of each petal ring
-  const hubs = L.rings.slice(0, L.np).map((r) => `
+  // matched pairs carry the same gold mark in the middle: diamond, ring or triangle
+  const pairOf = (k: number) => (spec.pairs ?? []).findIndex((pr) => pr.includes(k));
+  const hubs = L.rings.slice(0, L.np).map((r, k) => {
+    const pi = pairOf(k);
+    const S = r.small ? 6.0 : 8.5;
+    const sd = pi === 0 ? `(abs(q.x) + abs(q.y)) * 0.7071 - ${f(S * 0.92)}` : pi === 1 ? `length(q) - ${f(S * 0.85)}` : `sdTri(vec2(q.x, -q.y), ${f(S * 0.8)})`;
+    return `
   {
-    float rq = length(p - ${v2(r.c.x, r.c.y)});
+    vec2 q = p - ${v2(r.c.x, r.c.y)};
+    float rq = length(q);
     if (rq < 4.0) { float gg = 2.0 * dome(rq / 2.5) * step(rq, 2.5); goldWire = max(goldWire, gg + 0.6); }
-    wireDist = min(wireDist, rq - 2.5);
-  }`).join('\n');
+    wireDist = min(wireDist, rq - 2.5);${pi >= 0 ? `
+    if (rq < ${f(S + 3.0)}) {
+      float sd = ${sd};
+      float wd = abs(sd);
+      goldWire = max(goldWire, (1.05 * dome(wd / 1.05) + 0.6) * step(wd, 1.05));
+      wireDist = min(wireDist, wd - 1.05);
+    }` : ''}
+  }`;
+  }).join('\n');
 
   const leafCode = leaves.map((lf) => {
     const s = lf.size / 20;    // the base vesica is 40 long
@@ -145,6 +169,15 @@ uniform float uMode;   // 0 colour, 1 region map
 #define HW ${f(HW)}
 #define WR ${f(WIRE)}
 #define RIM_R 190.0
+
+float sdTri(vec2 p, float r) {
+  const float k = 1.7320508;
+  p.x = abs(p.x) - r;
+  p.y = p.y + r / k;
+  if (p.x + k * p.y > 0.0) p = vec2(p.x - k * p.y, -k * p.x - p.y) / 2.0;
+  p.x -= clamp(p.x, -2.0 * r, 0.0);
+  return -length(p) * sign(p.y);
+}
 
 float sdVesica(vec2 p, float r, float d) {
   p = abs(p);

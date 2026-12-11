@@ -9,10 +9,11 @@ export interface Cluster { c: Vec; r: number }
 export const PIP_R = 5.0;      // coat cup radius
 export const BEAD_CUP_R = 5.4;  // gold bead cup radius
 export const STONE_R = 16;
+export const LEAF_HALO = 9.4;   // radius of the gold leaf ring round a leaf bead cup
 
 export function decorate(L: Level): { leaves: Leaf[]; clusters: Cluster[] } {
   const occupied: { c: Vec; r: number }[] = [];
-  L.junctions.forEach((J) => occupied.push({ c: J.bead, r: BEAD_CUP_R + 2.5 }));
+  L.junctions.forEach((J, k) => occupied.push({ c: J.bead, r: (L.spec.leaf ?? []).includes(k) ? LEAF_HALO + 6 : BEAD_CUP_R + 2.5 }));
   L.pips.forEach((ps, k) => { if (L.rings[k].small) ps.forEach((p) => occupied.push({ c: p, r: PIP_R + 2.5 })); });
   const clear = (p: Vec) => {
     let d = BOARD_R - 4 - Math.hypot(p.x, p.y);

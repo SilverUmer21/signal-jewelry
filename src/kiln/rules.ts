@@ -160,7 +160,7 @@ function placePips(level: Level) {
         const aa = deg(a + da);
         const p = { x: r.c.x + 44 * Math.cos(aa), y: r.c.y + 44 * Math.sin(aa) };
         c = Math.min(c, clearance(level, p));
-        for (const J of level.junctions) c = Math.min(c, Math.hypot(p.x - J.bead.x, p.y - J.bead.y) - 11);
+        level.junctions.forEach((J, j) => { c = Math.min(c, Math.hypot(p.x - J.bead.x, p.y - J.bead.y) - ((level.spec.leaf ?? []).includes(j) ? 18 : 11)); });
       }
       if (c > bestC) { bestC = c; bestA = a; }
     }
@@ -203,6 +203,10 @@ export function checkLevel(level: Level): string[] {
       if (level.rings[k].small && t === 2) out.push(`petal ${k} is small, so 2 coats is impossible`);
     });
   }
+  const sp = level.spec;
+  for (const k of sp.leaf ?? []) if (k < 0 || k >= level.np) out.push(`leaf ${k} is not a petal`);
+  for (const [a, b] of sp.pairs ?? []) if (a === b || a >= level.np || b >= level.np) out.push(`pair ${a}-${b} is not two petals`);
+  if (sp.pick && (sp.pairs || sp.total !== undefined)) out.push('pick orders do not mix with pairs or totals');
   return out;
 }
 
@@ -310,15 +314,20 @@ export class Run {
   score() { return scoreOf(this.L.spec, this.coats, this.burnt, this.flush, this.won); }
 }
 
-export interface Score { order: boolean; good: boolean[]; gold: number; stars: number; deep: number }
+export interface Score {
+  order: boolean; good: boolean[]; gold: number; stars: number; deep: number;
+  leafMiss: number;                  // first gold leaf petal left without a gold tap, -1 if none
+  pairMiss: [number, number] | null; // first matched pair that does not match
+  total: number;                     // coats on the whole brooch
+  totalOk: boolean;
+}
 
 /** Stars: 1 for seating the stone, 1 for the customer's order, 1 for gold beads. */
 export function scoreOf(spec: LevelSpec, coats: number[], burnt: boolean[], flush: boolean[], won: boolean): Score {
   const np = coats.length;
-  let good: boolean[], order: boolean, deep = 0;
+  let good: boolean[], deepOk = true, deep = 0;
   if (spec.targets) {
-    good = spec.targets.map((n, k) => !burnt[k] && coats[k] === n);
-    order = good.every(Boolean);
+    good = spec.targets.map((n, k) => !burnt[k] && (n === 0 ? coats[k] >= 1 : coats[k] === n));
   } else {
     const p = spec.pick!;
     good = [];
@@ -328,9 +337,19 @@ export function scoreOf(spec: LevelSpec, coats: number[], burnt: boolean[], flus
       if (fixed === undefined && !burnt[k] && coats[k] === p.deep) deep++;
       good.push(ok);
     }
-    order = good.every(Boolean) && deep === p.n;
+    deepOk = deep === p.n;
   }
+  let leafMiss = -1;
+  for (const k of spec.leaf ?? []) if (!flush[k]) { good[k] = false; if (leafMiss < 0) leafMiss = k; }
+  let pairMiss: [number, number] | null = null;
+  for (const [a, b] of spec.pairs ?? []) {
+    if (burnt[a] || burnt[b] || coats[a] !== coats[b]) { good[a] = false; good[b] = false; if (!pairMiss) pairMiss = [a, b]; }
+  }
+  let total = 0;
+  for (let k = 0; k < np; k++) if (!burnt[k]) total += coats[k];
+  const totalOk = spec.total === undefined || total === spec.total;
+  const order = good.every(Boolean) && deepOk && totalOk;
   const gold = flush.filter(Boolean).length;
   const stars = won ? 1 + (order ? 1 : 0) + (gold >= spec.gold ? 1 : 0) : 0;
-  return { order: won && order, good, gold, stars, deep };
+  return { order: won && order, good, gold, stars, deep, leafMiss, pairMiss, total, totalOk };
 }
