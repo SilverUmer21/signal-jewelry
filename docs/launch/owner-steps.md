@@ -14,16 +14,16 @@ The code, the builds and the text are ready on the `soft-launch` branch. These s
    Until these are set, every build shows Google's test ads and earns nothing. That is the safe default.
 5. **trucksbuddies.com.** When you are ready, publish the page from `privacy-policy.html` (fill in the date and the postal address) and upload `app-ads.txt` to the site root with your AdMob publisher id. Use https://trucksbuddies.com as the developer website on the Play listing, because AdMob looks for app-ads.txt there. Nothing on the site has been touched.
 6. **Signing key.** Make an upload key for this app (Android Studio, Generate Signed Bundle, or keytool) and keep it off Git. Then build with `SJ_KEYSTORE`, `SJ_STORE_PASSWORD` and `SJ_KEY_ALIAS` set: `npm run android:aab`. Enroll in Play App Signing on the first upload.
-7. **Build on your laptop.** This workspace has no Android SDK, so the app was not compiled here. You need JDK 21, Android SDK platform 37 and Node 24 (the Capacitor 9 command line needs it). Run `npm ci`, then `npm run android:apk` for a test APK and `npm run android:aab` for Play. Replace Capacitor's default launcher icon before release.
+7. **Build on your laptop.** This workspace has no Android SDK, so the app was not compiled here. You need JDK 21, Android SDK platform 37 and Node 24 (the Capacitor 9 command line needs it). Run `npm ci`, then `npm run android:apk` for a test APK and `npm run android:aab` for Play. The launcher icon and splash are already the brooch.
 8. **App content forms.** Ads: yes. Target audience: 13 and over, not Families. Content rating questionnaire, Data safety (my mapping is in play-listing.md), privacy policy URL from step 5.
-9. **Store graphics.** 512 px icon, 1024 x 500 feature graphic, 2 to 8 real phone screenshots.
+9. **Store graphics.** Made: upload the icon, feature graphic and six screenshots from `docs/launch/store-art/play`, in file order.
 10. **Test, then release.** Internal testing first, then check Play's pre-launch report: ads load, the consent form shows in an EEA test (AdMob's debug geography), Remove ads buys and restores with a licence tester account, Back works, the save survives a restart. Then the soft launch to all countries.
 
 ## CrazyGames
 
 11. **Developer account** on the CrazyGames developer portal (personal or Truck Buddies, your choice).
-12. **Submit** `signal-jewelry-crazygames.zip` with the text and covers in crazygames.md. Check the desktop frame first.
+12. **Submit** `signal-jewelry-crazygames.zip` with the text in crazygames.md and the covers in `docs/launch/store-art/crazygames`. Check the desktop frame first.
 
 ## Before any of this goes out
 
-Say yes and I can do the parts that need no account, such as making the store graphics or the icon. Submitting anything stays with you.
+Submitting anything stays with you.

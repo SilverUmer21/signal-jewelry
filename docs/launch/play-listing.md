@@ -106,13 +106,22 @@ Does the app collect or share user data? **Yes.** Is all collected data encrypte
 
 Not declared: game progress and settings (stay on the phone, never sent anywhere); the Remove ads purchase (handled by Google Play; the game only asks Play whether it is owned).
 
-## Store graphics still to make
+## Store graphics (made, in store-art/play)
 
-| Asset | Spec | Status |
+| Asset | File | Spec check |
 | --- | --- | --- |
-| App icon | 512 x 512 PNG, 32-bit, under 1 MB | Not made. The Android app still has Capacitor's default icon too |
-| Feature graphic | 1024 x 500 PNG or JPG | Not made |
-| Phone screenshots | 2 to 8, 9:16 or 16:9, each side 320 to 3840 px. Use real captures from the app | Not made |
-| Tablet screenshots | Optional for games; skip for the soft launch | Skip |
+| App icon | `icon-512.png` | 512 x 512 PNG, about 320 KB. Play rounds the corners itself |
+| Feature graphic | `feature-graphic-1024x500.png` | 1024 x 500 PNG, no alpha |
+| Phone screenshots | `01-spark.png` to `06-home.png` | Six 1080 x 1920 PNGs, each under 1.5 MB, upload in this order |
+| Tablet screenshots | none | Optional for games; skip for the soft launch |
 
-Suggested screenshot set: home with the finished brooch; an order card with chips; a spark mid-lap with gold beads; the result card with three stars; the road; the cabinet.
+The screenshots are real captures from the game (every order played to three stars in a headless browser), set in a brass frame on the game's navy with one caption each:
+
+1. One tap: Pass the spark where the rings meet
+2. Thirty orders: Every customer wants a different brooch
+3. Three stars: Make exactly what they asked for
+4. Three chapters: From the bazaar to the shahi court
+5. Your cabinet: Every brooch you finish is kept
+6. Meenakari by lamplight: Enamel jewelry, one tap at a time
+
+The Android app's launcher icon (adaptive, on #101924) and its splash now use the same brooch.

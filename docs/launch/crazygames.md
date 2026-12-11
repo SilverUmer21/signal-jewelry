@@ -37,14 +37,14 @@ Fill thirty customer orders across the Bazaar, the Haveli and the Shahi Court. M
 
 ## Covers (their sizes, only the title as text, no logos or borders)
 
-| Cover | Size |
-| --- | --- |
-| Landscape | 1920 x 1080 (16:9) |
-| Portrait | 800 x 1200 (2:3) |
-| Square | 800 x 800 (1:1) |
-| Preview video (optional) | 15 to 20 s, no sound, 1080p landscape and 1080p portrait, static cover as the first frame |
+| Cover | Size | File in store-art/crazygames |
+| --- | --- | --- |
+| Landscape | 1920 x 1080 (16:9) | `cover-1920x1080.png` |
+| Portrait | 800 x 1200 (2:3) | `cover-800x1200.png` |
+| Square | 800 x 800 (1:1) | `cover-800x800.png` |
+| Preview video (optional) | 15 to 20 s, no sound, 1080p landscape and 1080p portrait, static cover as the first frame | not made |
 
-None are made yet.
+The three covers are made: the finished brooch from the home screen and the title, nothing else. The preview video is optional and not made.
 
 ## Not checked here
 
