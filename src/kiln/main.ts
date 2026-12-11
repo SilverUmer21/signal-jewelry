@@ -909,6 +909,7 @@ let resultShown = false;
 app.ticker.add(frame);
 const q = new URLSearchParams(location.search).get('order');
 if (q) openBench(Math.max(0, Math.min(LEVELS.length - 1, (+q || 1) - 1)));
+else if (TARGET === 'crazygames' && totalStars() === 0) openBench(0);   // CrazyGames: new players land in the first order
 else openHome();
 ads.loaded();
 
