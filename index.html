@@ -7,9 +7,6 @@
 <meta name="description" content="Signal Jewelry is a one-tap enamel game. A coral spark rides brass rings round a brooch, and every lap lays one more coat of enamel. Pass it on at the right meeting to make each petal pale, rich or deep, before the fourth lap burns it and before the kiln goes cold. Thirty customer orders across a bazaar, a haveli and the shahi court.">
 <meta name="claude:search" content="Signal Jewelry is a one-tap enamel game. A coral spark rides brass rings round a brooch, and every lap lays one more coat of enamel. Pass it on at the right meeting to make each petal pale, rich or deep, before the fourth lap burns it and before the kiln goes cold. Thirty customer orders across a bazaar, a haveli and the shahi court.">
 <meta name="theme-color" content="#101924">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./src/style.css">
 <link rel="stylesheet" href="./src/kiln/kiln.css">
 </head>
@@ -150,9 +147,12 @@
         <button id="sSound" type="button" class="toggle"><span>Sound</span><b></b></button>
         <button id="sBuzz" type="button" class="toggle"><span>Vibration</span><b></b></button>
         <button id="sLessons" type="button" class="ghost">Show the lessons again</button>
+        <button id="sNoAds" type="button" hidden>Remove ads</button>
+        <button id="sRestore" type="button" class="ghost" hidden>Restore purchase</button>
+        <button id="sPrivacy" type="button" class="ghost" hidden>Privacy choices</button>
         <button id="sReset" type="button" class="ghost danger">Reset progress</button>
       </div>
-      <div class="tiny">Ads in this build are stand-ins. No ad network is connected.</div>
+      <div class="tiny" id="sAdNote">Ads in this build are stand-ins. No ad network is connected.</div>
       <button id="sClose" type="button" class="link">Done</button>
     </div>
   </section>

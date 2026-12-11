@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Signal Jewelry</string>
+    <string name="title_activity_main">Signal Jewelry</string>
+    <string name="package_name">com.truckbuddiesllc.signaljewelry</string>
+    <string name="custom_url_scheme">com.truckbuddiesllc.signaljewelry</string>
+    <!-- Google's public TEST app id. Before the Play release, replace it with the
+         Signal Jewelry app id from the Truck Buddies AdMob account (ca-app-pub-...~...). -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

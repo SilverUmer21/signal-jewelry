@@ -72,18 +72,28 @@ The tutorial is spread over the first orders so the player is never reading for 
 
 Settings can show the lessons again. The coached runs show only until the player finishes those two orders.
 
-## Ads (stand-ins for now)
+## Ads and the one purchase
 
 There are no lives. Ads appear in two places:
 
-- **Stoke the fire.** When the kiln goes cold, a rewarded ad carries the run on with some heat back. Once per try.
-- **Between orders.** From chapter two, a short ad plays after every third finished order, when the player leaves the result card. It is skipped if the player already watched a stoke ad in that run. Chapter one has none.
+- **Stoke the fire.** When the kiln goes cold, a rewarded ad carries the run on with some heat back. Once per try. The reward is given only when the ad finishes. If no ad is ready, or the player closes it early, the card says so and the kiln stays cold; Start again is always there.
+- **Between orders.** From chapter two, a short ad plays after every second finished order, when the player leaves the result card. It is skipped if the player already watched a stoke ad in that run. Chapter one has none. If no ad is ready, the game goes straight on and never waits for one.
 
-Both are drawn by the game as a placeholder screen with a countdown and a Close button, until an ad network is chosen.
+**Remove ads** ($2.99, Android only, one-time product `remove_ads`) turns off the between-orders ads. The stoke ad stays, because the player chooses to watch it. Settings has Remove ads and Restore purchase; the app also checks Google Play for the purchase at every launch.
+
+Where the ads come from depends on the build:
+
+| Build | Ads | Purchase |
+| --- | --- | --- |
+| Web (`npm run build`) | The stand-in card with a countdown | None |
+| Android (`npm run build:android`) | AdMob, after Google's consent form where the law asks for one. Without real unit ids it uses Google's test ads | Remove ads through Google Play Billing |
+| CrazyGames (`npm run build:crazygames`) | The CrazyGames SDK. Gameplay start and stop, loading and happy moments are reported to it. On a Basic Launch, where the portal has ads off, the stoke is free. Players with an ad blocker get no stoke button and can start the order again | None (the portal does not allow its own purchases) |
+
+Ad content is capped at Parental Guidance, since the game is for players 13 and over.
 
 ## What the game saves
 
-One key in the browser's local storage holds the stars per order, the cabinet pictures, which lessons were shown, the count of finished orders for the ad rhythm, and the sound and vibration settings. Stars from the earlier ten-order sketch carry over.
+One key in the browser's local storage holds the stars per order, the cabinet pictures, which lessons were shown, the count of finished orders for the ad rhythm, the sound and vibration settings, and whether Remove ads was bought. Stars from the earlier ten-order sketch carry over.
 
 ## Look
 

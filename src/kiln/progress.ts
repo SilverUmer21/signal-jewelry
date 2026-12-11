@@ -1,6 +1,6 @@
 // Everything the game remembers between visits, in one localStorage key.
 // Stars per order, a small picture of each finished brooch for the cabinet,
-// which lessons were shown, the ad counter and the settings.
+// which lessons were shown, the ad counter, the settings and Remove ads.
 
 import { LEVELS } from './levels';
 
@@ -11,7 +11,7 @@ export const CHAPTERS = [
 ];
 export const PER_CHAPTER = 10;
 export const GATE = 15;           // stars needed from the chapter before to open the next one
-export const AD_EVERY = 3;        // a stand-in ad between orders, every 3 finished orders from chapter 2
+export const AD_EVERY = 2;        // a between-orders ad every 2 finished orders, from chapter 2 on
 
 const KEY = 'sj-kiln-save';
 const OLD_KEY = 'sj-kiln-stars';
@@ -23,10 +23,11 @@ interface SaveData {
   wins: number;            // finished orders from chapter 2 on, for the ad cadence
   sound: boolean;
   haptics: boolean;
+  noAds: boolean;           // bought Remove ads: no between-orders ads
 }
 
 function load(): SaveData {
-  const base: SaveData = { stars: {}, thumbs: {}, lessons: [], wins: 0, sound: true, haptics: true };
+  const base: SaveData = { stars: {}, thumbs: {}, lessons: [], wins: 0, sound: true, haptics: true, noAds: false };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) return { ...base, ...JSON.parse(raw) };

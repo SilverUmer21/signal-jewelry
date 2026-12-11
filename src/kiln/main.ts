@@ -11,7 +11,14 @@ import {
   CHAPTERS, AD_EVERY, GATE, save, persist, starsOf, chapterOf, chapterStars, chapterOpen, orderOpen, nextOrder,
   totalStars, recordWin, setThumb, lessonSeen, markLesson, resetProgress,
 } from './progress';
-import { chipsHTML, askHTML, starText, shade, LESSONS, buildMap, buildCabinet, showAd } from './screens';
+import { chipsHTML, askHTML, starText, shade, LESSONS, buildMap, buildCabinet } from './screens';
+import { loadAds, TARGET } from '../ads';
+import { loadStore, type Store } from '../store';
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-700.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/cormorant-garamond/latin-600-italic.css';
 
 const TAU = Math.PI * 2;
 const BOARD_SPAN = 396;
@@ -19,6 +26,17 @@ const PIECE = 0.7;
 const sound = new Sound();
 sound.muted = !save.sound;
 const buzz = (p: number | number[]) => { if (save.haptics) haptic(p); };
+
+// ads and the one purchase, per build: stand-ins on the web, AdMob in the app, the SDK on CrazyGames
+const ads = await loadAds();
+void ads.init({ adStart: () => { sound.muted = true; }, adEnd: () => { sound.muted = !save.sound; } });
+const setPlaying = (on: boolean) => ads.gameplay(on);
+let store: Store | null = null;
+void loadStore().then(async (s) => {
+  store = s;
+  if (s && !save.noAds && await s.restore()) { save.noAds = true; persist(); }
+});
+let adBusy = false;
 
 const $ = (id: string) => document.getElementById(id)!;
 const B = (id: string) => $(id) as HTMLButtonElement;
@@ -38,6 +56,7 @@ const ui = {
   piece: $('piece'), pieceImg: $('pieceImg') as HTMLImageElement, pieceTag: $('pieceTag'), pieceName: $('pieceName'), pieceLine: $('pieceLine'),
   pieceStars: $('pieceStars'), pieceClose: B('pieceClose'), piecePlay: B('piecePlay'),
   settings: $('settings'), sSound: B('sSound'), sBuzz: B('sBuzz'), sLessons: B('sLessons'), sReset: B('sReset'), sClose: B('sClose'),
+  sNoAds: B('sNoAds'), sRestore: B('sRestore'), sPrivacy: B('sPrivacy'), sAdNote: $('sAdNote'),
   fade: $('fade'),
 };
 
@@ -301,6 +320,7 @@ function warm() {
 let fading = false;
 function go(f: () => void) {
   if (fading) return;
+  setPlaying(false);
   fading = true;
   ui.fade.classList.add('on');
   window.setTimeout(() => {
@@ -374,6 +394,20 @@ function openSettings() {
   ui.sReset.textContent = 'Reset progress';
   ui.sReset.dataset.armed = '';
   ui.settings.hidden = false;
+  void refreshShop();
+}
+
+/** The Remove ads, Restore and privacy rows of the settings sheet. */
+async function refreshShop(msg?: string) {
+  ui.sPrivacy.hidden = !ads.privacyOptionsRequired();
+  const s = store;
+  ui.sNoAds.hidden = ui.sRestore.hidden = !s || save.noAds;
+  if (!s) { ui.sAdNote.textContent = msg ?? ads.note; return; }
+  if (save.noAds) { ui.sAdNote.textContent = msg ?? 'Ads between orders are off. Thank you for supporting the game.'; return; }
+  ui.sAdNote.textContent = msg ?? 'Remove ads turns off the ads between orders. The ad you can choose to watch to stoke a cold kiln stays.';
+  ui.sNoAds.disabled = false;
+  const p = await s.price();
+  if (!save.noAds) ui.sNoAds.textContent = p ? `Remove ads · ${p}` : 'Remove ads';
 }
 
 // ------------------------------------------------------------------ the bench
@@ -443,6 +477,7 @@ function startRun() {
   resetRun();
   phase = 'play';
   runStart = now();
+  setPlaying(true);
   ui.order.style.opacity = '0.6';
   ui.start.style.visibility = 'hidden';
   showHint(LI < 4 && !coaching ? spec.teach : '', false);
@@ -550,8 +585,11 @@ function handleEvents(ev: ReturnType<Run['advance']>) {
     else if (e.kind === 'cold') {
       phase = 'cold'; frozenAt = e.time;
       sound.fade();
+      setPlaying(false);
+      ui.stoke.hidden = !ads.rewardOffered();
       ui.stoke.disabled = run.stoked;
-      ui.stokeNote.textContent = run.stoked ? 'Already stoked once on this try.' : 'Watch a short ad to carry on. Once per try.';
+      ui.stokeNote.textContent = run.stoked ? 'Already stoked once on this try.'
+        : ads.rewardOffered() ? 'Watch a short ad to carry on. Once per try.' : 'Start the order again to keep going.';
       ui.cold.hidden = false;
       showHint('', false);
     }
@@ -563,6 +601,7 @@ function pauseGame() {
   pausedFrom = phase;
   if (phase === 'play') frozenAt = gameTime();
   phase = 'paused';
+  setPlaying(false);
   ui.pauseName.textContent = `Order ${LI + 1} · ${spec.name}`;
   ui.pSound.textContent = `Sound: ${save.sound ? 'on' : 'off'}`;
   ui.pause.hidden = false;
@@ -570,7 +609,7 @@ function pauseGame() {
 function resumeGame() {
   ui.pause.hidden = true;
   phase = pausedFrom;
-  if (phase === 'play') runStart = now() - frozenAt * 1000;
+  if (phase === 'play') { runStart = now() - frozenAt * 1000; setPlaying(true); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'bench' && (phase === 'play' || phase === 'coach')) pauseGame(); });
 
@@ -583,7 +622,9 @@ function showResult() {
   const first = recordWin(LI, sc.stars);
   if (LI <= 1) markLesson(`coach-${spec.id}`);
   if (sc.stars > before || !save.thumbs[spec.id]) captureThumb();
-  adDue = c >= 1 && save.wins % AD_EVERY === 0 && !run.stoked;
+  adDue = c >= 1 && save.wins % AD_EVERY === 0 && !run.stoked && !save.noAds;
+  setPlaying(false);
+  if (sc.stars === 3 && before < 3) ads.happytime();
 
   ui.resTag.textContent = `Order ${LI + 1} · ${spec.name}`;
   ui.resStars.innerHTML = starText(sc.stars);
@@ -648,7 +689,7 @@ function captureThumb() {
 
 /** Leaving the result card: a between-orders ad first, when one is due. */
 function leaveResult(f: () => void) {
-  if (adDue) { adDue = false; ui.result.hidden = true; showAd('break', () => go(f)); }
+  if (adDue && !save.noAds) { adDue = false; ui.result.hidden = true; void ads.break().then(() => go(f)); }
   else go(f);
 }
 
@@ -666,15 +707,23 @@ btn(ui.again, () => leaveResult(() => openBench(LI)));
 btn(ui.next, () => { const i = LI; leaveResult(() => (ui.next.dataset.go === 'map' ? openMap() : openBench(i + 1))); });
 btn(ui.toMap, () => leaveResult(openMap));
 btn(ui.restart, () => startRun());
-btn(ui.stoke, () => {
-  if (run.stoked) return;
+btn(ui.stoke, async () => {
+  if (run.stoked || adBusy) return;
+  adBusy = true;
   ui.cold.hidden = true;
-  showAd('reward', () => {
-    if (!run.stoke(frozenAt)) return;
+  const r = await ads.reward();
+  adBusy = false;
+  if (phase !== 'cold') return;            // left the bench while the ad ran
+  if ((r === 'rewarded' || r === 'free') && run.stoke(frozenAt)) {
     phase = 'play';
     runStart = now() - frozenAt * 1000;
     setHeat(run.heat);
-  });
+    setPlaying(true);
+    return;
+  }
+  ui.cold.hidden = false;
+  ui.stokeNote.textContent = r === 'skipped' ? 'The ad closed early, so the kiln is still cold.'
+    : 'No ad is ready just now. Try again in a moment, or start the order again.';
 });
 btn(ui.pauseBtn, pauseGame);
 btn(ui.resume, resumeGame);
@@ -692,6 +741,22 @@ btn(ui.cabBack, () => go(openHome));
 btn(ui.pieceClose, () => { ui.piece.hidden = true; });
 ui.piece.addEventListener('click', (e) => { if (e.target === ui.piece) ui.piece.hidden = true; });
 
+btn(ui.sNoAds, async () => {
+  if (!store || save.noAds) return;
+  ui.sNoAds.disabled = true;
+  const r = await store.buy();
+  if (r === 'bought') { save.noAds = true; persist(); void refreshShop(); return; }
+  void refreshShop(r === 'pending' ? 'Your payment is pending. The ads stop once Google Play confirms it.' : 'The purchase did not go through.');
+});
+btn(ui.sRestore, async () => {
+  if (!store) return;
+  ui.sRestore.disabled = true;
+  const has = await store.restore();
+  ui.sRestore.disabled = false;
+  if (has) { save.noAds = true; persist(); }
+  void refreshShop(has ? undefined : 'No Remove ads purchase was found on this Google account.');
+});
+btn(ui.sPrivacy, () => { void ads.showPrivacyOptions().then(() => refreshShop()); });
 btn(ui.sSound, () => { save.sound = !save.sound; sound.muted = !save.sound; persist(); ui.sSound.classList.toggle('on', save.sound); });
 btn(ui.sBuzz, () => { save.haptics = !save.haptics; persist(); ui.sBuzz.classList.toggle('on', save.haptics); if (save.haptics) haptic(12); });
 btn(ui.sLessons, () => {
@@ -845,6 +910,25 @@ app.ticker.add(frame);
 const q = new URLSearchParams(location.search).get('order');
 if (q) openBench(Math.max(0, Math.min(LEVELS.length - 1, (+q || 1) - 1)));
 else openHome();
+ads.loaded();
+
+// Android Back: close what is open, pause a run, step back through the menus, leave from Home
+if (TARGET === 'android') {
+  void import('@capacitor/app').then(({ App }) => App.addListener('backButton', () => {
+    if (adBusy || fading) return;
+    if (!ui.piece.hidden) { ui.piece.hidden = true; return; }
+    if (!ui.settings.hidden) { ui.settings.hidden = true; if (screen === 'home') openHome(); return; }
+    if (screen === 'bench') {
+      if (!ui.result.hidden) { leaveResult(openMap); return; }
+      if (phase === 'paused') { resumeGame(); return; }
+      if (phase === 'play' || phase === 'coach') { pauseGame(); return; }
+      go(openMap);
+      return;
+    }
+    if (screen !== 'home') { go(openHome); return; }
+    void App.exitApp();
+  })).catch(() => { /* no Back handling */ });
+}
 
 // test hooks for screenshots and checks
 (window as unknown as { __kiln: unknown }).__kiln = {
@@ -857,7 +941,7 @@ else openHome();
   pause() { app.ticker.stop(); }, resume() { app.ticker.start(); }, frame,
   render() { frame(); app.render(); },
   home: openHome, map: openMap, cabinet: openCabinet, settings: openSettings, piece: openPiece,
-  lesson: (k: string) => showLesson(k), ad: (k: 'reward' | 'break') => showAd(k, () => {}),
+  lesson: (k: string) => showLesson(k), ad: (k: 'reward' | 'break') => (k === 'reward' ? ads.reward() : ads.break()),
   win(i: number, s: number) { recordWin(i, s); },
   regionIds: () => regionIds(L),
 };
